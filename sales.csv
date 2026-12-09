@@ -1,0 +1,9 @@
+Date,Product,Category,Sales,Quantity,Region
+2026-01-01,Laptop,Electronics,50000,2,South
+2026-01-02,Phone,Electronics,30000,3,North
+2026-01-03,Chair,Furniture,8000,4,South
+2026-01-04,Table,Furniture,12000,2,West
+2026-01-05,Laptop,Electronics,45000,2,East
+2026-01-06,Phone,Electronics,25000,3,South
+2026-01-07,Chair,Furniture,9000,5,North
+2026-01-08,Table,Furniture,15000,3,West
