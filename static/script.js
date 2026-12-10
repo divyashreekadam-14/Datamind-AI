@@ -1,5 +1,11 @@
 let currentFileId = null;
 
+
+// ----------------------------------
+// PHASE 1: DATASET UPLOAD
+// PHASE 2: DASHBOARD REDIRECT
+// ----------------------------------
+
 async function uploadDataset() {
     const fileInput = document.getElementById("fileInput");
     const status = document.getElementById("status");
@@ -23,30 +29,27 @@ async function uploadDataset() {
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data.error);
+            throw new Error(data.error || "Upload failed.");
         }
 
         currentFileId = data.file_id;
 
-        document.getElementById("dashboard").hidden = false;
+        if (!currentFileId) {
+            throw new Error("File ID was not returned by the server.");
+        }
 
-        document.getElementById("rows").textContent =
-            data.profile.rows;
-
-        document.getElementById("columns").textContent =
-            data.profile.columns;
-
-        document.getElementById("duplicates").textContent =
-            data.profile.duplicate_rows;
-
-        renderTable(data.preview);
-
-        status.textContent = data.message;
+        // Open Phase 2 visualization dashboard
+        window.location.href = `/dashboard/${currentFileId}`;
 
     } catch (error) {
         status.textContent = error.message;
     }
 }
+
+
+// ----------------------------------
+// PHASE 1: DATASET PREVIEW TABLE
+// ----------------------------------
 
 function renderTable(data) {
     const table = document.getElementById("previewTable");
@@ -81,61 +84,103 @@ function renderTable(data) {
     table.innerHTML = html;
 }
 
+
+// ----------------------------------
+// HTML ESCAPE FUNCTION
+// ----------------------------------
+
 function escapeHTML(value) {
     const div = document.createElement("div");
+
     div.textContent = String(value ?? "");
+
     return div.innerHTML;
 }
 
+
+// ----------------------------------
+// PHASE 1: DATA CLEANING
+// ----------------------------------
+
 async function cleanDataset() {
-    if (!currentFileId) return;
-
-    const response = await fetch(
-        `/api/clean/${currentFileId}`,
-        { method: "POST" }
-    );
-
-    const data = await response.json();
-
-    document.getElementById("results").textContent =
-        data.message
-        ? `${data.message}. Rows before: ${data.before_rows}, after: ${data.after_rows}.`
-        : data.error;
-}
-
-async function analyzeDataset() {
-    if (!currentFileId) return;
-
-    const response = await fetch(
-        `/api/analyze/${currentFileId}`
-    );
-
-    const data = await response.json();
-
-    const results = document.getElementById("results");
-
-    results.innerHTML = "";
-
-    if (data.error) {
-        results.textContent = data.error;
+    if (!currentFileId) {
         return;
     }
 
-    data.insights.forEach(insight => {
-        const card = document.createElement("div");
+    try {
+        const response = await fetch(
+            `/api/clean/${currentFileId}`,
+            {
+                method: "POST"
+            }
+        );
 
-        const heading = document.createElement("h3");
-        heading.textContent = insight.column;
+        const data = await response.json();
 
-        const content = document.createElement("p");
-        content.textContent = Object.entries(insight)
-            .filter(([key]) => key !== "column")
-            .map(([key, value]) => `${key}: ${value}`)
-            .join(" | ");
+        if (!response.ok) {
+            throw new Error(data.error || "Cleaning failed.");
+        }
 
-        card.appendChild(heading);
-        card.appendChild(content);
+        document.getElementById("results").textContent =
+            `${data.message}. Rows before: ${data.before_rows}, after: ${data.after_rows}.`;
 
-        results.appendChild(card);
-    });
+    } catch (error) {
+        document.getElementById("results").textContent =
+            error.message;
+    }
+}
+
+
+// ----------------------------------
+// PHASE 1: AUTOMATED DATA ANALYSIS
+// ----------------------------------
+
+async function analyzeDataset() {
+    if (!currentFileId) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `/api/analyze/${currentFileId}`
+        );
+
+        const data = await response.json();
+
+        const results = document.getElementById("results");
+
+        results.innerHTML = "";
+
+        if (!response.ok || data.error) {
+            results.textContent =
+                data.error || "Analysis failed.";
+
+            return;
+        }
+
+        data.insights.forEach(insight => {
+            const card = document.createElement("div");
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = insight.column;
+
+            const content = document.createElement("p");
+
+            content.textContent = Object.entries(insight)
+                .filter(([key]) => key !== "column")
+                .map(([key, value]) => `${key}: ${value}`)
+                .join(" | ");
+
+            card.appendChild(heading);
+
+            card.appendChild(content);
+
+            results.appendChild(card);
+        });
+
+    } catch (error) {
+        document.getElementById("results").textContent =
+            error.message;
+    }
 }

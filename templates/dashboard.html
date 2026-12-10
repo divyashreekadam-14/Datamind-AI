@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>DataMine.ai | Analytics Dashboard</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>DataMine<span>.ai</span></h2>
+
+    <p class="menu-title">WORKSPACE</p>
+
+    <a href="/">Home</a>
+    <a class="active" href="#">Analytics Dashboard</a>
+
+    <p class="menu-title">ANALYTICS</p>
+
+    <a href="#charts">Visualizations</a>
+    <a href="#builder">Chart Builder</a>
+    <a href="#insights">Smart Insights</a>
+</div>
+
+<div class="main">
+
+    <header>
+        <div>
+            <h1>Data Analytics Dashboard</h1>
+            <p>Explore your dataset with interactive visualizations.</p>
+        </div>
+
+        <div class="status">● Dataset Connected</div>
+    </header>
+
+    <section class="cards">
+
+        <div class="card">
+            <p>Total Records</p>
+            <h2 id="rows">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Total Columns</p>
+            <h2 id="columns">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Missing Values</p>
+            <h2 id="missing">--</h2>
+        </div>
+
+        <div class="card">
+            <p>Dataset Health</p>
+            <h2 id="health">--</h2>
+        </div>
+
+    </section>
+
+    <section class="panel" id="insights">
+        <h2>Smart Chart Recommendations</h2>
+        <p>Recommended visualizations based on your dataset.</p>
+
+        <div id="recommendations" class="recommendations"></div>
+    </section>
+
+    <section class="panel" id="builder">
+
+        <h2>Interactive Chart Builder</h2>
+
+        <div class="controls">
+
+            <select id="chartType">
+                <option value="histogram">Histogram</option>
+                <option value="bar">Bar Chart</option>
+                <option value="line">Line Chart</option>
+                <option value="scatter">Scatter Plot</option>
+                <option value="pie">Pie Chart</option>
+                <option value="box">Box Plot</option>
+                <option value="heatmap">Correlation Heatmap</option>
+            </select>
+
+            <select id="xColumn"></select>
+
+            <select id="yColumn"></select>
+
+            <select id="filterColumn">
+                <option value="">No Filter</option>
+            </select>
+
+            <select id="filterValue">
+                <option value="">All Values</option>
+            </select>
+
+            <button id="generateBtn" onclick="generateChart()">
+                Generate Visualization
+            </button>
+
+        </div>
+
+        <div id="chart"></div>
+
+    </section>
+
+</div>
+
+<script>
+    const FILE_ID = JSON.parse('{{ file_id | tojson| safe }}');
+</script>
+
+<script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+
+</body>
+</html>

@@ -7,3 +7,4 @@ openpyxl
 duckdb
 python-dotenv
 reportlab
+plotly
